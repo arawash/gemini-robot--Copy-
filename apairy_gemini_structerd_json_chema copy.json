@@ -1,0 +1,127 @@
+{
+  "title": "Apiary Inspection Data",
+  "type": "object",
+  "properties": {
+    "apiary_id": {
+      "type": "string",
+      "title": "APIARY ID",
+      "description": "Unique identifier for the apiary."
+    },
+    "inspection_date": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Inspection Date",
+      "description": "Date and time of the inspection in ISO 8601 format."
+    },
+    "data": {
+      "type": "array",
+      "title": "Hive Data",
+      "description": "Array of cells inspected in the apiary.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "cell_id": {
+            "type": "string",
+            "title": "Cell ID",
+            "description": "Identifier for the hive cell."
+          },
+          "total_frames": {
+            "type": "integer",
+            "title": "Total Frames",
+            "description": "Number of frames in the cell."
+          },
+          "frames": {
+            "type": "array",
+            "title": "Frames Data",
+            "description": "Array of individual frame data.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "frame_number": {
+                  "type": "integer",
+                  "title": "Frame Number",
+                  "description": "Number of the frame within the cell."
+                },
+                "honey": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "title": "Honey",
+                  "description": "List of honey presence indicators."
+                },
+                "eggs": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "title": "Eggs",
+                  "description": "List of egg presence indicators."
+                },
+                "brood": {
+                  "type": "object",
+                  "title": "Brood Data",
+                  "properties": {
+                    "open": { "type": "array", "items": { "type": "string" } },
+                    "sealed": { "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["open", "sealed"],
+                  "additionalProperties": false
+                },
+                "pollen": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "title": "Pollen",
+                  "description": "List of pollen presence indicators."
+                },
+                "empty_frame": {
+                  "type": "boolean",
+                  "title": "Empty Frame",
+                  "description": "Indicates if the frame is empty."
+                },
+                "notes": {
+                  "type": "string",
+                  "title": "Notes",
+                  "description": "Additional notes about the frame."
+                }
+              },
+              "required": ["frame_number", "honey", "eggs", "brood", "pollen", "empty_frame", "notes"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["cell_id", "total_frames", "frames"],
+        "additionalProperties": false
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "title": "Inspection Metadata",
+      "properties": {
+        "queen_status": {
+          "type": "string",
+          "title": "Queen Status",
+          "description": "Status of the queen in the hive."
+        },
+        "overall_health": {
+          "type": "string",
+          "title": "Overall Health",
+          "description": "Overall health assessment of the hive."
+        },
+        "alerts": {
+          "type": "array",
+          "items": { "type": "string" },
+          "title": "Alerts",
+          "description": "List of alerts detected during the inspection."
+        },
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "title": "Confidence Score",
+          "description": "Confidence score of the inspection data."
+        }
+      },
+      "required": ["queen_status", "overall_health", "alerts", "confidence_score"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["apiary_id", "inspection_date", "data", "metadata"],
+  "additionalProperties": false
+}

@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "transcribe_and_analyze",
+        "request_clarification",
+        "save_inspection",
+        "modify_analysis",
+        "reject_inspection",
+        "get_session_status"
+      ],
+      "description": "The detected intent from user input"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "process_audio",
+        "return_questions",
+        "request_more_info",
+        "save_to_database",
+        "update_session",
+        "notify_user",
+        "end_conversation"
+      ],
+      "description": "The action to execute based on intent"
+    },
+    "data": {
+      "type": "object",
+      "description": "The data payload - inspection data, questions, or partial results"
+    },
+    "reply": {
+      "type": "string",
+      "description": "The message to send back to the user"
+    },
+    "next_step": {
+      "type": "string",
+      "enum": [
+        "await_user_answer",
+        "await_confirmation",
+        "await_audio",
+        "end_session",
+        "continue_conversation"
+      ],
+      "description": "What the system should do next"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "confidence_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "needs_clarification": {
+          "type": "boolean"
+        },
+        "clarification_questions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  },
+  "required": ["intent", "action", "reply", "next_step"]
+}

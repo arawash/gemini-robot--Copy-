@@ -1,0 +1,333 @@
+{
+  "info": {
+    "name": "Beekeeping AI System",
+    "description": "Complete API collection for the Beekeeping AI System - Includes Database Robot, Gemini Robot, and WhatsApp Robot",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "databaseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "whatsappUrl",
+      "value": "http://localhost:3002",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "shared-secret-key",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "📦 Database Robot (Port 3000)",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{databaseUrl}}/health"
+          }
+        },
+        {
+          "name": "Save Inspection",
+          "request": {
+            "method": "POST",
+            "url": "{{databaseUrl}}/api/inspections",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apiary_id\": \"apiary_001\",\n  \"phone_number\": \"+972501234567\",\n  \"inspection_data\": {\n    \"apiary_id\": \"apiary_1\",\n    \"inspection_date\": \"2024-05-20\",\n    \"data\": [\n      {\n        \"cell_id\": \"5\",\n        \"total_frames\": 5,\n        \"frames\": [\n          {\n            \"frame_number\": 1,\n            \"honey\": [\"1\"],\n            \"eggs\": [\"1\"],\n            \"brood\": { \"open\": [], \"sealed\": [] },\n            \"pollen\": [],\n            \"empty_frame\": false,\n            \"notes\": \"فيه بيض وعسل\"\n          }\n        ],\n        \"metadata\": {\n          \"queen_status\": \"موجودة ونشطة\",\n          \"overall_health\": \"جيدة جداً\",\n          \"description\": \"تم فحص الخلية\",\n          \"alerts\": [],\n          \"confidence_score\": 0.95\n        }\n      }\n    ],\n    \"transcription\": \"Test transcription\"\n  }"
+            }
+          }
+        },
+        {
+          "name": "Get Conversation",
+          "request": {
+            "method": "GET",
+            "url": "{{databaseUrl}}/api/conversations/:apiaryId",
+            "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }],
+            "variable": [{ "key": "apiaryId", "value": "apiary_001" }]
+          }
+        },
+        {
+          "name": "Save Questions",
+          "request": {
+            "method": "POST",
+            "url": "{{databaseUrl}}/api/conversations/:apiaryId/questions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questions\": [\n    \"هل شوهدت الملكة؟\",\n    \"كم عدد الإطارات التي تحتوي على بيض؟\"\n  ],\n  \"transcription\": \"Test transcription\"\n}"
+            },
+            "variable": [{ "key": "apiaryId", "value": "apiary_001" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🤖 Gemini Robot (Port 3001)",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Service Info",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/info"
+          }
+        },
+        {
+          "name": "Create Session (Audio)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sessions",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audio_base64\": \"TEST_AUDIO_BASE64\",\n  \"mime_type\": \"audio/webm\",\n  \"apiary_id\": \"apiary_001\",\n  \"phone_number\": \"+972501234567\",\n  \"platform\": \"whatsapp\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Session",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/sessions/:sessionId",
+            "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }],
+            "variable": [
+              { "key": "sessionId", "value": "sess_1234567890_abc123" }
+            ]
+          }
+        },
+        {
+          "name": "Submit Answers",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sessions/:sessionId/answers",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": {\n    \"question_0\": \"نعم شوهدت الملكة\",\n    \"question_1\": \"3 إطارات\"\n  }\n}"
+            },
+            "variable": [
+              { "key": "sessionId", "value": "sess_1234567890_abc123" }
+            ]
+          }
+        },
+        {
+          "name": "Confirm (Save to DB)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sessions/:sessionId/confirm",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmed\": true\n}"
+            },
+            "variable": [
+              { "key": "sessionId", "value": "sess_1234567890_abc123" }
+            ]
+          }
+        },
+        {
+          "name": "Confirm (Reject)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sessions/:sessionId/confirm",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmed\": false\n}"
+            },
+            "variable": [
+              { "key": "sessionId", "value": "sess_1234567890_abc123" }
+            ]
+          }
+        },
+        {
+          "name": "Save Inspection Directly",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/inspections",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apiary_id\": \"apiary_001\",\n  \"inspection_data\": {\n    \"apiary_id\": \"apiary_1\",\n    \"inspection_date\": \"2024-05-20\",\n    \"data\": [\n      {\n        \"cell_id\": \"5\",\n        \"total_frames\": 5,\n        \"frames\": [\n          {\n            \"frame_number\": 1,\n            \"honey\": [\"1\"],\n            \"eggs\": [\"1\"],\n            \"brood\": { \"open\": [], \"sealed\": [] },\n            \"pollen\": [],\n            \"empty_frame\": false,\n            \"notes\": \"فيه بيض وعسل\"\n          }\n        ],\n        \"metadata\": {\n          \"queen_status\": \"موجودة ونشطة\",\n          \"overall_health\": \"جيدة جداً\",\n          \"description\": \"تم فحص الخلية\",\n          \"alerts\": [],\n          \"confidence_score\": 0.95\n        }\n      }\n    ],\n    \"transcription\": \"Test transcription\",\n    \"phone_number\": \"+972501234567\"\n  }"
+            }
+          }
+        },
+        {
+          "name": "Modify Analysis",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/modify-analysis",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_analysis\": {\n    \"apiary_id\": \"apiary_001\",\n    \"inspection_date\": \"2024-05-20\",\n    \"data\": [\n      {\n        \"cell_id\": \"5\",\n        \"total_frames\": 5,\n        \"frames\": [\n          {\n            \"frame_number\": 1,\n            \"honey\": [\"1\"],\n            \"eggs\": [\"1\"],\n            \"brood\": { \"open\": [], \"sealed\": [] },\n            \"pollen\": [],\n            \"empty_frame\": false,\n            \"notes\": \"فيه بيض وعسل\"\n          }\n        ],\n        \"metadata\": {\n          \"queen_status\": \"موجودة ونشطة\",\n          \"overall_health\": \"جيدة جداً\",\n          \"description\": \"تم فحص الخلية\",\n          \"alerts\": [],\n          \"confidence_score\": 0.95\n        }\n      }\n    ],\n    \"metadata\": {\n      \"queen_status\": \"موجودة ونشطة\",\n      \"overall_health\": \"جيدة جداً\",\n      \"description\": \"تم فحص الخلية\",\n      \"alerts\": [],\n      \"confidence_score\": 0.95\n    }\n  },\n  \"clarification\": \"غير حالة الملكة إلى غير موجودة\",\n  \"chat_history\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Debug Sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/debug/sessions",
+            "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📱 WhatsApp Robot (Port 3002)",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{whatsappUrl}}/health"
+          }
+        },
+        {
+          "name": "Service Info",
+          "request": {
+            "method": "GET",
+            "url": "{{whatsappUrl}}/info"
+          }
+        },
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "url": "{{whatsappUrl}}/api/whatsapp/send",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone_number\": \"+972501234567\",\n  \"message\": \"مرحباً بك في مساعد تربية النحل\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Process Audio",
+          "request": {
+            "method": "POST",
+            "url": "{{whatsappUrl}}/api/whatsapp/audio",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audio_base64\": \"TEST_AUDIO_BASE64\",\n  \"phone_number\": \"+972501234567\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Process Text (Yes/نعم)",
+          "request": {
+            "method": "POST",
+            "url": "{{whatsappUrl}}/api/whatsapp/text",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone_number\": \"+972501234567\",\n  \"text\": \"نعم\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Process Text (Clarification)",
+          "request": {
+            "method": "POST",
+            "url": "{{whatsappUrl}}/api/whatsapp/text",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone_number\": \"+972501234567\",\n  \"text\": \"غير حالة الملكة إلى غير موجودة\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Conversation",
+          "request": {
+            "method": "GET",
+            "url": "{{whatsappUrl}}/api/whatsapp/conversation/:phone",
+            "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }],
+            "variable": [{ "key": "phone", "value": "972501234567" }]
+          }
+        },
+        {
+          "name": "Delete Conversation",
+          "request": {
+            "method": "DELETE",
+            "url": "{{whatsappUrl}}/api/whatsapp/conversation/:phone",
+            "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }],
+            "variable": [{ "key": "phone", "value": "972501234567" }]
+          }
+        },
+        {
+          "name": "Debug Conversations",
+          "request": {
+            "method": "GET",
+            "url": "{{whatsappUrl}}/api/whatsapp/debug/conversations",
+            "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }]
+          }
+        },
+        {
+          "name": "Gemini Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{whatsappUrl}}/api/health/gemini",
+            "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }]
+          }
+        }
+      ]
+    }
+  ]
+}

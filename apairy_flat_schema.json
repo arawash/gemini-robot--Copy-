@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "apiary_id": { "type": "string" },
+    "cell_id": { "type": "string" },
+    "total_frames": { "type": "integer" },
+    "inspection_date": { "type": "string" },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "frame_number": { "type": "integer" },
+          "honey": { "type": "array", "items": { "type": "string" } },
+          "eggs": { "type": "array", "items": { "type": "string" } },
+          "brood_open": { "type": "array", "items": { "type": "string" } },
+          "brood_sealed": { "type": "array", "items": { "type": "string" } },
+          "pollen": { "type": "array", "items": { "type": "string" } },
+          "empty_frame": { "type": "boolean" },
+          "notes": { "type": "string" }
+        },
+        "required": ["frame_number", "notes"]
+      }
+    },
+    "queen_status": { "type": "string" },
+    "overall_health": { "type": "string" },
+    "description": { "type": "string" },
+    "alert_list": { "type": "array", "items": { "type": "string" } },
+    "confidence_score": { "type": "number" }
+  },
+  "required": ["queen_status", "overall_health", "description"]
+}
